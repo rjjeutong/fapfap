@@ -28,3 +28,7 @@ one player against 1 to 3 computer players. No online play yet.
 - `window.__fap` exposes state and `play` for tests. Do not name a top-level variable `top`,
   `name`, `status` or other `window` properties (a `top` clash broke Pick 2 once).
 - Straight ASCII quotes only; accents in strings are written as `\u` escapes.
+
+## Counts (2026-12-27)
+
+`pghCount('fapfap', key)`: `start` (player's first card of a match), `round`, `match_win`, `match_loss`. See the Ludo repo's `database.rules.json` (`stats`) and pocketgamehouse.com/stats.html. Cloudflare Web Analytics line before `</body>`.
