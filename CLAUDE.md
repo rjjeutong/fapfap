@@ -17,6 +17,10 @@ one player against 1 to 3 computer players. No online play yet.
 
 ## Code notes
 
+- Cards are never cleared during a round (Robert, 2026-12-26): each player's cards stack in
+  front of them left to right (`hist`, `.stack`), the card that took each hand keeps a gold
+  outline. A played card is seen travelling from its player (`flyFrom`, `srcSpot`).
+
 - Text is in `STR` (English and French) and read through `L()`; every new player-facing string
   needs both. Language is `localStorage` `pgh-lang`, shared with the whole site.
 - The computer (`aiPick`) does not see other hands: it deals the unseen cards at random many
