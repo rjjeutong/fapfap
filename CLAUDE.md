@@ -32,3 +32,10 @@ one player against 1 to 3 computer players. No online play yet.
 ## Counts (2026-12-27)
 
 `pghCount('fapfap', key)`: `start` (player's first card of a match), `round`, `match_win`, `match_loss`. See the Ludo repo's `database.rules.json` (`stats`) and pocketgamehouse.com/stats.html. Cloudflare Web Analytics line before `</body>`.
+
+## Next (asked by Robert, 2026-12-27)
+
+- Online play with friends, like Draughts and Ludo: room code, invite link, names, rejoin after a
+  dropped connection, rematch. Reuse the shared Firebase project and the patterns in the Ludo repo
+  (rooms, rules in `Ludo/database.rules.json`). Not started.
+- Sound was offered and not yet asked for.
