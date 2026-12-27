@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14213d">
+<title>Fap Fap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#101a33; --indigo:#14213d; --indigo-2:#1d2f57; --ochre:#f2a900; --ochre-deep:#b97a00;
+  --clay:#d1452b; --leaf:#1f8a5b; --cream:#fff4dc; --paper:#fffaf0; --text:#fdf3dc; --muted:#b9c2dc;
+  --cw:min(17.5vw,82px); --ch:calc(var(--cw)*1.42);
+  --font-display:'Bowlby One','Arial Black',Impact,sans-serif; --font-body:'Figtree','Trebuchet MS',Verdana,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{
+  font-family:var(--font-body);color:var(--text);background:var(--ink);
+  display:flex;justify-content:center;overflow:hidden;user-select:none;-webkit-user-select:none;
+}
+#app{
+  width:100%;max-width:500px;height:100vh;height:100dvh;display:flex;flex-direction:column;position:relative;
+  background:
+    radial-gradient(120% 70% at 50% 46%, rgba(31,138,91,.55) 0%, rgba(20,33,61,0) 62%),
+    repeating-linear-gradient(45deg, rgba(242,169,0,.07) 0 14px, transparent 14px 28px),
+    repeating-linear-gradient(-45deg, rgba(209,69,43,.07) 0 14px, transparent 14px 28px),
+    var(--indigo);
+}
+/* wax-print band: the one loud thing on the page */
+.wax{
+  height:12px;flex:none;
+  background:
+    radial-gradient(circle at 12px 6px, var(--indigo) 0 3px, transparent 3.5px) 0 0/24px 12px,
+    repeating-linear-gradient(90deg, var(--ochre) 0 24px, var(--clay) 24px 48px, var(--leaf) 48px 72px);
+}
+header{display:flex;align-items:center;gap:10px;padding:10px 12px 6px}
+header h1{
+  font-family:var(--font-display);font-weight:400;font-size:26px;letter-spacing:.04em;margin:0;line-height:1;flex:1;
+  color:var(--ochre);text-shadow:2px 2px 0 var(--clay), 4px 4px 0 rgba(0,0,0,.35);
+}
+.iconbtn{
+  flex:none;width:40px;height:40px;border-radius:12px;border:2px solid rgba(255,244,220,.25);
+  background:rgba(0,0,0,.25);color:var(--cream);display:grid;place-items:center;cursor:pointer;text-decoration:none;font-size:18px;
+}
+.iconbtn:active{transform:scale(.94)}
+/* scores */
+#scores{display:flex;gap:6px;padding:2px 12px 6px;flex-wrap:wrap}
+.sc{
+  flex:1;min-width:0;background:rgba(0,0,0,.28);border:2px solid transparent;border-radius:12px;padding:5px 8px;
+  display:flex;flex-direction:column;gap:3px;transition:border-color .2s, background .2s;
+}
+.sc.turn{border-color:var(--ochre);background:rgba(242,169,0,.14)}
+.sc .nm{font-weight:800;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc .pips{display:flex;gap:3px}
+.sc .pips i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--ochre);display:block}
+.sc .pips i.on{background:var(--ochre)}
+/* table */
+#table{flex:1;position:relative;min-height:0}
+.seat{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--muted)}
+.seat .backs{display:flex}
+.seat .backs b{
+  width:calc(var(--cw)*.42);height:calc(var(--ch)*.42);border-radius:5px;margin-left:calc(var(--cw)*-.26);display:block;
+  border:1.5px solid var(--cream);
+  background:repeating-linear-gradient(45deg,var(--clay) 0 4px,var(--ochre) 4px 8px);box-shadow:0 2px 4px rgba(0,0,0,.4);
+}
+.seat .backs b:first-child{margin-left:0}
+.seat.top{top:6px;left:50%;transform:translateX(-50%)}
+.seat.left{left:8px;top:38%;transform:translateY(-50%)}
+.seat.right{right:8px;top:38%;transform:translateY(-50%)}
+#trick{position:absolute;left:50%;top:50%;width:0;height:0}
+.slot{position:absolute;width:var(--cw);height:var(--ch);margin:calc(var(--ch)*-.5) 0 0 calc(var(--cw)*-.5)}
+.slot.s0{transform:translate(0,calc(var(--ch)*.42)) rotate(-3deg)}
+.slot.top{transform:translate(0,calc(var(--ch)*-.62)) rotate(4deg)}
+.slot.left{transform:translate(calc(var(--cw)*-1.02),calc(var(--ch)*-.1)) rotate(-8deg)}
+.slot.right{transform:translate(calc(var(--cw)*1.02),calc(var(--ch)*-.1)) rotate(7deg)}
+#handNo{
+  position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font-size:11.5px;font-weight:800;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ochre);background:rgba(0,0,0,.35);padding:3px 10px;border-radius:99px;white-space:nowrap;
+}
+/* cards */
+.card{
+  width:var(--cw);height:var(--ch);border-radius:calc(var(--cw)*.12);background:var(--paper);color:#17203a;position:relative;
+  box-shadow:0 3px 0 rgba(0,0,0,.25), 0 8px 16px rgba(0,0,0,.35);border:1.5px solid #e9dcbc;flex:none;
+  font-family:var(--font-display);
+}
+.card.red{color:var(--clay)}
+.card .r{position:absolute;top:calc(var(--cw)*.05);left:calc(var(--cw)*.1);font-size:calc(var(--cw)*.36);line-height:1}
+.card .s{position:absolute;top:calc(var(--cw)*.42);left:calc(var(--cw)*.1);font-size:calc(var(--cw)*.26);line-height:1;font-family:Georgia,serif}
+.card .big{position:absolute;right:calc(var(--cw)*.08);bottom:calc(var(--cw)*.02);font-size:calc(var(--cw)*.74);line-height:1;font-family:Georgia,serif;opacity:.92}
+.card.win{outline:4px solid var(--ochre);outline-offset:2px}
+.slot .card{animation:drop .22s ease-out}
+@keyframes drop{from{transform:translateY(22px) scale(1.12);opacity:.3}to{transform:none;opacity:1}}
+/* status + hand */
+#status{
+  text-align:center;font-weight:800;font-size:15px;padding:8px 14px 4px;min-height:36px;color:var(--cream);
+}
+#status.you{color:var(--ochre)}
+#hand{display:flex;justify-content:center;padding:6px 6px calc(14px + env(safe-area-inset-bottom));min-height:calc(var(--ch) + 30px)}
+#hand .card{margin-left:calc(var(--cw)*-.12);cursor:pointer;transition:transform .15s, filter .15s, opacity .15s}
+#hand .card:first-child{margin-left:0}
+#hand .card.can{transform:translateY(-12px)}
+#hand .card.no{filter:saturate(.4) brightness(.62);cursor:default}
+#hand .card.can:active{transform:translateY(-20px)}
+/* overlays */
+.ov{position:absolute;inset:0;z-index:20;background:rgba(8,13,28,.78);display:none;align-items:center;justify-content:center;padding:18px}
+.ov.show{display:flex}
+.box{
+  width:100%;max-width:380px;max-height:92%;overflow:auto;background:var(--cream);color:#17203a;border-radius:20px;padding:20px 18px 18px;
+  border:4px solid var(--ochre);box-shadow:8px 8px 0 var(--clay);text-align:center;
+}
+.box h2{font-family:var(--font-display);font-weight:400;font-size:24px;margin:0 0 6px;color:var(--clay);line-height:1.1}
+.box p{margin:6px 0;font-size:15px;line-height:1.4}
+.box .tag{display:inline-block;background:var(--indigo);color:var(--ochre);font-family:var(--font-display);padding:4px 12px;border-radius:99px;font-size:14px;margin:4px 0}
+.box .show5{display:flex;justify-content:center;margin:10px 0 4px;--cw:46px}
+.box .show5 .card{margin-left:-8px}.box .show5 .card:first-child{margin-left:0}
+.btn{
+  font:inherit;font-weight:800;font-size:16px;border:0;border-radius:14px;padding:12px 20px;cursor:pointer;margin:10px 4px 0;
+  background:var(--indigo);color:var(--cream);box-shadow:0 4px 0 #080d1c;
+}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #080d1c}
+.btn.alt{background:transparent;color:var(--indigo);box-shadow:none;border:2px solid var(--indigo)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:10px 0;border-top:1.5px dashed #d9c9a3}
+.row b{font-size:15px}
+.seg{display:flex;gap:4px;background:#eadbb6;padding:4px;border-radius:12px}
+.seg button{font:inherit;font-weight:800;font-size:14px;border:0;background:transparent;color:#17203a;padding:7px 12px;border-radius:9px;cursor:pointer}
+.seg button.sel{background:var(--indigo);color:var(--ochre)}
+.rules{text-align:left}.rules p{font-size:14.5px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="wax"></div>
+  <header>
+    <a class="iconbtn" id="homeBtn" href="../" aria-label="All games"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 11.2 12 4l9 7.2M5.5 9.6V20h4.6v-5.4h3.8V20h4.6V9.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <h1>FAP FAP</h1>
+    <button class="iconbtn" id="rulesBtn" aria-label="Rules">?</button>
+    <button class="iconbtn" id="gearBtn" aria-label="Settings">&#9881;</button>
+  </header>
+  <div id="scores"></div>
+  <div id="table">
+    <div id="seats"></div>
+    <div id="trick"></div>
+    <div id="handNo"></div>
+  </div>
+  <div id="status"></div>
+  <div id="hand"></div>
+
+  <div class="ov" id="endOv"><div class="box" id="endBox"></div></div>
+
+  <div class="ov" id="setOv"><div class="box">
+    <h2 data-t="settings"></h2>
+    <div class="row"><b data-t="language"></b><div class="seg" id="langSeg"><button data-lang="en">English</button><button data-lang="fr">Fran&ccedil;ais</button></div></div>
+    <div class="row"><b data-t="opponents"></b><div class="seg" id="oppSeg"><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button></div></div>
+    <p style="font-size:13px;opacity:.75" data-t="oppNote"></p>
+    <button class="btn alt" id="newBtn" data-t="newMatch"></button>
+    <button class="btn" id="setDone" data-t="done"></button>
+  </div></div>
+
+  <div class="ov" id="rulesOv"><div class="box rules">
+    <h2 style="text-align:center" data-t="howTitle"></h2>
+    <div id="rulesBody"></div>
+    <div style="text-align:center"><button class="btn" id="rulesDone" data-t="gotIt"></button></div>
+  </div></div>
+
+  <div class="ov" id="askOv"><div class="box">
+    <h2 id="askTitle"></h2><p id="askNote"></p>
+    <button class="btn alt" id="askNo"></button><button class="btn" id="askYes"></button>
+  </div></div>
+</div>
+
+<script>
+'use strict';
+/* ── Fap Fap ───────────────────────────────────────────────────────────────────────
+   Cameroonian trick game, first version (2026-12-26): one player against 1 to 3
+   computer players. Rules as Robert confirmed them:
+   - 32 cards, 3 to 10 in four suits; five cards each.
+   - Follow the suit led if you can. The highest card of the suit led takes the hand
+     and leads the next one.
+   - Five hands. Whoever takes the LAST hand wins the round: 1 point.
+   - Last hand taken with a 3: kora, 2 points. Last two hands both taken with 3s by
+     the same player: double kora, 4 points.
+   - Dealt hands that win at once (1 point): five cards adding up to 21 or less,
+     or three 7s.
+   - First to 5 points wins the match. The round winner leads the next round.
+   Everything is in this file. Text is in STR (English and French); the language
+   choice is localStorage 'pgh-lang', shared with the other games of the site. */
+
+const SUITS=['S','H','D','C'], GLYPH={S:'\u2660',H:'\u2665',D:'\u2666',C:'\u2663'};
+const TARGET=5, NAMES=['Ngono','Fotso','Mbarga'];
+
+/* ── Text ── */
+const STR={
+ en:{settings:'Settings',language:'Language',opponents:'Computer players',oppNote:'Changing this starts a new match.',newMatch:'New match',done:'Done',
+  howTitle:'How to play',gotIt:'Got it',you:'You',
+  yourLead:'Your turn: lead any card',yourFollow:s=>'Your turn: follow '+s,yourAny:'Your turn: no card of that suit, play any card',
+  plays:n=>n+' is playing\u2026',takes:n=>n+' takes the hand',youTake:'You take the hand',
+  handNo:(a)=>'Hand '+a+' of 5',
+  roundYou:'You win the round!',roundOther:n=>n+' wins the round',
+  lastHand:'Took the last hand',kora:'Kora! Last hand with a 3',dkora:'Double kora! Last two hands with 3s',
+  low:'Dealt five cards adding up to 21 or less',sevens:'Dealt three 7s',
+  pts:n=>'+'+n+(n===1?' point':' points'),next:'Next round',
+  matchYou:'You win the match!',matchOther:n=>n+' wins the match',again:'Play again',
+  leaveT:'Go to the home page?',leaveN:'The match in progress will be lost.',goHome:'Go home',keep:'Keep playing',
+  newT:'Start a new match?',newN:'The match in progress will be lost.',
+  suit:{S:'spades',H:'hearts',D:'diamonds',C:'clubs'},
+  rules:['<p><b>The cards.</b> 32 cards: 3 to 10 in four suits. Everyone gets five.</p>',
+   '<p><b>A hand.</b> One player leads a card. The others must play the same suit if they have it; if not, any card. The highest card of the suit led takes the hand and leads the next.</p>',
+   '<p><b>The round.</b> There are five hands. Only the last one counts: whoever takes it wins the round and scores 1 point.</p>',
+   '<p><b>Kora.</b> Take the last hand with a 3 and it is worth 2 points. Take the last two hands with 3s and it is a double kora: 4 points.</p>',
+   '<p><b>Lucky deals.</b> Five cards adding up to 21 or less, or three 7s, win the round at once.</p>',
+   '<p><b>The match.</b> First to 5 points wins.</p>']},
+ fr:{settings:'R\u00e9glages',language:'Langue',opponents:'Joueurs ordinateur',oppNote:'Ce changement lance un nouveau match.',newMatch:'Nouveau match',done:'Termin\u00e9',
+  howTitle:'Comment jouer',gotIt:'Compris',you:'Vous',
+  yourLead:"\u00c0 vous : jouez la carte de votre choix",yourFollow:s=>'\u00c0 vous : fournissez du '+s,yourAny:"\u00c0 vous : pas de carte de cette couleur, jouez ce que vous voulez",
+  plays:n=>n+' joue\u2026',takes:n=>n+' prend le pli',youTake:'Vous prenez le pli',
+  handNo:(a)=>'Pli '+a+' sur 5',
+  roundYou:'Vous gagnez la manche !',roundOther:n=>n+' gagne la manche',
+  lastHand:'A pris le dernier pli',kora:'Kora ! Dernier pli avec un 3',dkora:'Double kora ! Les deux derniers plis avec des 3',
+  low:'Cinq cartes totalisant 21 ou moins \u00e0 la donne',sevens:'Trois 7 \u00e0 la donne',
+  pts:n=>'+'+n+(n===1?' point':' points'),next:'Manche suivante',
+  matchYou:'Vous gagnez le match !',matchOther:n=>n+' gagne le match',again:'Rejouer',
+  leaveT:"Retour \u00e0 l'accueil ?",leaveN:'Le match en cours sera perdu.',goHome:'Accueil',keep:'Continuer',
+  newT:'Lancer un nouveau match ?',newN:'Le match en cours sera perdu.',
+  suit:{S:'pique',H:'c\u0153ur',D:'carreau',C:'tr\u00e8fle'},
+  rules:['<p><b>Les cartes.</b> 32 cartes : du 3 au 10 dans les quatre couleurs. Chacun en re\u00e7oit cinq.</p>',
+   "<p><b>Un pli.</b> Un joueur entame. Les autres doivent fournir la m\u00eame couleur s'ils en ont ; sinon, n'importe quelle carte. La plus forte carte de la couleur demand\u00e9e prend le pli et entame le suivant.</p>",
+   '<p><b>La manche.</b> Il y a cinq plis. Seul le dernier compte : celui qui le prend gagne la manche et marque 1 point.</p>',
+   '<p><b>Kora.</b> Prendre le dernier pli avec un 3 vaut 2 points. Prendre les deux derniers plis avec des 3, c\'est le double kora : 4 points.</p>',
+   '<p><b>Donnes chanceuses.</b> Cinq cartes dont le total est de 21 ou moins, ou trois 7, gagnent la manche tout de suite.</p>',
+   '<p><b>Le match.</b> Le premier \u00e0 5 points gagne.</p>']}
+};
+let lang='en';
+try{ const s=localStorage.getItem('pgh-lang'); if(s==='fr'||s==='en') lang=s; else if(/^fr/i.test(navigator.language||'')) lang='fr'; }
+catch(e){ if(/^fr/i.test(navigator.language||'')) lang='fr'; }
+const L=()=>STR[lang];
+function setLang(l){
+  lang=l; try{ localStorage.setItem('pgh-lang',l); }catch(e){}
+  applyText(); renderAll(); if(endShown) showEnd(endShown);
+}
+function applyText(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-t]').forEach(el=>{ el.textContent=L()[el.dataset.t]; });
+  document.querySelectorAll('#langSeg button').forEach(b=>b.classList.toggle('sel',b.dataset.lang===lang));
+  document.getElementById('rulesBody').innerHTML=L().rules.join('');
+  document.getElementById('homeBtn').setAttribute('aria-label',lang==='fr'?'Tous les jeux':'All games');
+}
+
+/* ── State ── */
+let nOpp=1;
+try{ const v=+localStorage.getItem('fapfap-opp'); if(v>=1&&v<=3) nOpp=v; }catch(e){}
+let players=[], lead=0, turn=0, trick=[], trickNo=1, played=[], lastWins=[], voids=[];
+let busy=false, roundOver=false, matchOver=false, starter=0, statusFn=null, endShown=null, timers=[];
+const later=(fn,ms)=>{ const t=setTimeout(fn,ms); timers.push(t); };
+const clearTimers=()=>{ timers.forEach(clearTimeout); timers=[]; };
+const pname=p=>players[p].human?L().you:players[p].name;
+
+function newMatch(){
+  clearTimers(); hideEnd();
+  players=[{human:true,name:'',hand:[],pts:0}];
+  for(let i=0;i<nOpp;i++) players.push({human:false,name:NAMES[i],hand:[],pts:0});
+  starter=Math.floor(Math.random()*players.length); matchOver=false;
+  newRound();
+}
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function newRound(){
+  clearTimers(); hideEnd();
+  const deck=[]; for(const s of SUITS) for(let r=3;r<=10;r++) deck.push({s,r});
+  shuffle(deck);
+  for(const p of players){ p.hand=deck.splice(0,5); sortHand(p.hand); }
+  lead=turn=starter; trick=[]; trickNo=1; played=[]; lastWins=[]; voids=players.map(()=>({}));
+  roundOver=false; busy=false;
+  renderAll();
+  // lucky deals win at once (the first such player from the starter round the table)
+  for(let k=0;k<players.length;k++){
+    const p=(starter+k)%players.length, h=players[p].hand;
+    const low=h.reduce((a,c)=>a+c.r,0)<=21, sev=h.filter(c=>c.r===7).length>=3;
+    if(low||sev){ busy=true; later(()=>endRound(p,1,low?'low':'sevens',h.slice()),900); return; }
+  }
+  step();
+}
+function sortHand(h){ h.sort((a,b)=>SUITS.indexOf(a.s)-SUITS.indexOf(b.s)||a.r-b.r); }
+const ledSuit=()=>trick.length?trick[0].c.s:null;
+function legal(hand,suit){ if(!suit) return hand.slice(); const f=hand.filter(c=>c.s===suit); return f.length?f:hand.slice(); }
+
+function step(){
+  if(roundOver) return;
+  renderAll();
+  if(players[turn].human){
+    const suit=ledSuit(), can=legal(players[0].hand,suit);
+    statusFn=()=>!suit?L().yourLead:(can[0].s===suit?L().yourFollow(L().suit[suit]):L().yourAny);
+    setStatus(true);
+  } else {
+    const p=turn; statusFn=()=>L().plays(pname(p)); setStatus(false);
+    busy=true; later(()=>{ busy=false; play(p,aiPick(p)); },750);
+  }
+}
+function play(p,card){
+  const hand=players[p].hand, i=hand.indexOf(card); if(i<0) return;
+  const suit=ledSuit();
+  if(suit&&card.s!==suit) voids[p][suit]=true;
+  hand.splice(i,1); trick.push({p,c:card}); played.push(card);
+  if(trick.length<players.length){ turn=(turn+1)%players.length; step(); return; }
+  // the hand is complete: the highest card of the suit led takes it
+  let best=trick[0];
+  for(const t of trick) if(t.c.s===trick[0].c.s&&t.c.r>best.c.r) best=t;
+  lastWins.push({p:best.p,r:best.c.r});
+  busy=true; renderAll(best);
+  statusFn=()=>best.p===0?L().youTake:L().takes(pname(best.p)); setStatus(best.p===0);
+  later(()=>{
+    busy=false;
+    if(trickNo===5){
+      const w=best.p, prev=lastWins[3];
+      const kora=best.c.r===3, dbl=kora&&prev&&prev.p===w&&prev.r===3;
+      endRound(w,dbl?4:kora?2:1,dbl?'dkora':kora?'kora':'lastHand',null);
+      return;
+    }
+    trickNo++; trick=[]; lead=turn=best.p; step();
+  },1250);
+}
+function endRound(w,pts,why,cards){
+  roundOver=true; busy=false;
+  players[w].pts+=pts; starter=w;
+  matchOver=players[w].pts>=TARGET;
+  renderAll();
+  showEnd({w,pts,why,cards});
+}
+
+/* ── Computer player ──────────────────────────────────────────────────────────────
+   It does not see the other hands. For each card it may play, it deals the unseen
+   cards at random to the others many times (keeping to what it knows: a player who
+   did not follow a suit has none of it), plays each deal out with random legal
+   cards, and keeps the card that takes the last hand most often (a kora counts more). */
+function aiPick(me){
+  const suit=ledSuit(), opts=legal(players[me].hand,suit);
+  if(opts.length===1) return opts[0];
+  const seen=new Set(played.concat(players[me].hand).map(c=>c.s+c.r));
+  const unseen=[]; for(const s of SUITS) for(let r=3;r<=10;r++) if(!seen.has(s+r)) unseen.push({s,r});
+  const score=opts.map(()=>0), N=260;
+  for(let n=0;n<N;n++){
+    const hands=dealUnseen(me,unseen);
+    for(let k=0;k<opts.length;k++) score[k]+=playout(me,opts[k],hands);
+  }
+  let bi=0; for(let k=1;k<opts.length;k++) if(score[k]>score[bi]) bi=k;
+  return opts[bi];
+}
+function dealUnseen(me,unseen){
+  for(let tries=0;tries<12;tries++){
+    const pool=shuffle(unseen.slice()), hands=players.map(()=>[]); let ok=true;
+    for(let p=0;p<players.length&&ok;p++){
+      if(p===me){ hands[p]=players[me].hand.slice(); continue; }
+      const need=players[p].hand.length;
+      for(let i=0;i<pool.length&&hands[p].length<need;i++){
+        if(!voids[p][pool[i].s]){ hands[p].push(pool[i]); pool.splice(i,1); i--; }
+      }
+      if(hands[p].length<need) ok=false;
+    }
+    if(ok) return hands;
+  }
+  const pool=shuffle(unseen.slice());           // what it knows cannot all hold: deal freely
+  return players.map((pl,p)=>p===me?pl.hand.slice():pool.splice(0,pl.hand.length));
+}
+function playout(me,first,hands){
+  const h=hands.map(x=>x.slice()), n=players.length;
+  let tr=trick.map(t=>({p:t.p,c:t.c})), tn=trickNo, tu=turn, wins=lastWins.slice(), forced=first;
+  for(;;){
+    const suit=tr.length?tr[0].c.s:null; let c;
+    if(forced){ c=h[tu].find(x=>x.s===forced.s&&x.r===forced.r); forced=null; }
+    else { const o=legal(h[tu],suit); c=o[Math.floor(Math.random()*o.length)]; }
+    h[tu].splice(h[tu].indexOf(c),1); tr.push({p:tu,c});
+    if(tr.length<n){ tu=(tu+1)%n; continue; }
+    let b=tr[0]; for(const t of tr) if(t.c.s===tr[0].c.s&&t.c.r>b.c.r) b=t;
+    wins.push({p:b.p,r:b.c.r});
+    if(tn===5){
+      if(b.p!==me) return 0;
+      const kora=b.c.r===3, pv=wins[3];
+      return kora?(pv&&pv.p===me&&pv.r===3?4:2):1;
+    }
+    tn++; tr=[]; tu=b.p;
+  }
+}
+
+/* ── Screen ── */
+function cardEl(c){
+  const d=document.createElement('div');
+  d.className='card'+(c.s==='H'||c.s==='D'?' red':'');
+  d.innerHTML='<span class="r">'+c.r+'</span><span class="s">'+GLYPH[c.s]+'</span><span class="big">'+GLYPH[c.s]+'</span>';
+  return d;
+}
+function seatPos(p){
+  if(p===0) return 's0';
+  const n=players.length;
+  if(n===2) return 'top';
+  if(n===3) return p===1?'left':'right';
+  return ['','left','top','right'][p];
+}
+function renderAll(winner){
+  // scores
+  const sc=document.getElementById('scores'); sc.innerHTML='';
+  players.forEach((pl,p)=>{
+    const d=document.createElement('div'); d.className='sc'+(p===turn&&!roundOver?' turn':'');
+    let pips=''; for(let i=0;i<TARGET;i++) pips+='<i class="'+(i<pl.pts?'on':'')+'"></i>';
+    d.innerHTML='<span class="nm"></span><span class="pips">'+pips+'</span>';
+    d.firstChild.textContent=pname(p); sc.appendChild(d);
+  });
+  // opponents
+  const seats=document.getElementById('seats'); seats.innerHTML='';
+  players.forEach((pl,p)=>{
+    if(p===0) return;
+    const d=document.createElement('div'); d.className='seat '+seatPos(p);
+    let b=''; for(let i=0;i<pl.hand.length;i++) b+='<b></b>';
+    d.innerHTML='<div class="backs">'+b+'</div><span></span>'; d.lastChild.textContent=pl.name; seats.appendChild(d);
+  });
+  // cards on the table
+  const tr=document.getElementById('trick'), old=tr.children.length; 
+  if(old>trick.length) tr.innerHTML='';
+  for(let i=tr.children.length;i<trick.length;i++){
+    const s=document.createElement('div'); s.className='slot '+seatPos(trick[i].p); s.appendChild(cardEl(trick[i].c)); tr.appendChild(s);
+  }
+  if(!trick.length) tr.innerHTML='';
+  [...tr.children].forEach((s,i)=>s.firstChild.classList.toggle('win',!!winner&&trick[i]===winner));
+  document.getElementById('handNo').textContent=L().handNo(trickNo);
+  // my hand
+  const hd=document.getElementById('hand'); hd.innerHTML='';
+  const mine=players[0].hand, my=turn===0&&!busy&&!roundOver, can=my?legal(mine,ledSuit()):[];
+  for(const c of mine){
+    const el=cardEl(c);
+    if(my) el.classList.add(can.includes(c)?'can':'no');
+    el.addEventListener('click',()=>{ if(turn===0&&!busy&&!roundOver&&legal(players[0].hand,ledSuit()).includes(c)) play(0,c); });
+    hd.appendChild(el);
+  }
+  if(statusFn) setStatus(document.getElementById('status').classList.contains('you'));
+}
+function setStatus(you){ const el=document.getElementById('status'); el.textContent=statusFn?statusFn():''; el.classList.toggle('you',!!you); }
+
+function showEnd(e){
+  endShown=e;
+  const box=document.getElementById('endBox'), me=e.w===0, t=L();
+  let h='<h2></h2><div class="tag"></div>';
+  if(e.cards) h+='<div class="show5"></div>';
+  h+='<p style="font-weight:800"></p>';
+  box.innerHTML=h+'<button class="btn" id="endBtn"></button>';
+  box.querySelector('h2').textContent=matchOver?(me?t.matchYou:t.matchOther(pname(e.w))):(me?t.roundYou:t.roundOther(pname(e.w)));
+  box.querySelector('.tag').textContent=t[e.why];
+  if(e.cards){ const s=box.querySelector('.show5'); e.cards.forEach(c=>s.appendChild(cardEl(c))); }
+  box.querySelector('p').textContent=t.pts(e.pts)+'  \u00b7  '+players.map((pl,p)=>pname(p)+' '+pl.pts).join('  \u00b7  ');
+  const b=document.getElementById('endBtn'); b.textContent=matchOver?t.again:t.next;
+  b.onclick=()=>{ if(matchOver) newMatch(); else newRound(); };
+  document.getElementById('endOv').classList.add('show');
+}
+function hideEnd(){ endShown=null; document.getElementById('endOv').classList.remove('show'); }
+
+/* ── Buttons ── */
+const show=id=>document.getElementById(id).classList.add('show'), hide=id=>document.getElementById(id).classList.remove('show');
+let askFn=null;
+function ask(title,note,yes,no,fn){
+  document.getElementById('askTitle').textContent=title; document.getElementById('askNote').textContent=note;
+  document.getElementById('askYes').textContent=yes; document.getElementById('askNo').textContent=no; askFn=fn; show('askOv');
+}
+document.getElementById('askYes').onclick=()=>{ hide('askOv'); const f=askFn; askFn=null; if(f) f(); };
+document.getElementById('askNo').onclick=()=>{ hide('askOv'); askFn=null; };
+const inProgress=()=>!matchOver&&(played.length>0||players.some(p=>p.pts>0));
+document.getElementById('gearBtn').onclick=()=>{ markOpp(); show('setOv'); };
+document.getElementById('setDone').onclick=()=>hide('setOv');
+document.getElementById('rulesBtn').onclick=()=>show('rulesOv');
+document.getElementById('rulesDone').onclick=()=>hide('rulesOv');
+document.getElementById('newBtn').onclick=()=>{
+  hide('setOv');
+  if(inProgress()) ask(L().newT,L().newN,L().newMatch,L().keep,newMatch); else newMatch();
+};
+document.getElementById('homeBtn').addEventListener('click',e=>{
+  if(!inProgress()) return;
+  e.preventDefault(); ask(L().leaveT,L().leaveN,L().goHome,L().keep,()=>{ location.href='../'; });
+});
+document.querySelectorAll('#langSeg button').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+function markOpp(){ document.querySelectorAll('#oppSeg button').forEach(b=>b.classList.toggle('sel',+b.dataset.n===nOpp)); }
+document.querySelectorAll('#oppSeg button').forEach(b=>b.onclick=()=>{
+  const n=+b.dataset.n; if(n===nOpp) return;
+  nOpp=n; try{ localStorage.setItem('fapfap-opp',n); }catch(e){}
+  markOpp(); hide('setOv'); newMatch();
+});
+
+applyText(); newMatch();
+window.__fap={get s(){ return {players,turn,trick,trickNo,busy,roundOver,matchOver,lastWins}; },play,legal,aiPick,ledSuit,newMatch,setLang};
+</script>
+</body>
+</html>
