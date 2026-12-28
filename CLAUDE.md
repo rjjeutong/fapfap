@@ -1,7 +1,7 @@
 # Fap Fap
 
-Cameroonian trick card game, single file (`index.html`), no build step. First version 2026-12-26:
-one player against 1 to 3 computer players. No online play yet.
+Cameroonian trick card game, single file (`index.html`), no build step. First version 2026-12-26
+(against 1 to 3 computer players); online play with friends 2026-12-28.
 
 - Repo: https://github.com/rjjeutong/fapfap (branch `main`, GitHub Pages, must stay public)
 - Live: https://pocketgamehouse.com/fapfap/ ; the home page tile is in the `rjjeutong.github.io` repo.
@@ -33,9 +33,37 @@ one player against 1 to 3 computer players. No online play yet.
 
 `pghCount('fapfap', key)`: `start` (player's first card of a match), `round`, `match_win`, `match_loss`. See the Ludo repo's `database.rules.json` (`stats`) and pocketgamehouse.com/stats.html. Cloudflare Web Analytics line before `</body>`.
 
-## Next (asked by Robert, 2026-12-27)
+## Online with friends (2026-12-28)
 
-- Online play with friends, like Draughts and Ludo: room code, invite link, names, rejoin after a
-  dropped connection, rematch. Reuse the shared Firebase project and the patterns in the Ludo repo
-  (rooms, rules in `Ludo/database.rules.json`). Not started.
+The two-people button in the header opens Create / Join (name, 4-digit code, invite link `?room=1234`,
+2 to 4 players, the creator starts the game). Same Firebase project as Draughts and Ludo, anonymous
+sign-in; the Firebase scripts are loaded only when the player opens that screen.
+
+- Room: `rooms/ff-<code>` with `host`, `status` (waiting | playing | abandoned), `seats/<uid>`,
+  `game` (id, seed, players), `acts/g<id>/<n>` (one action per number), `presence/<uid>`, `left/<uid>`.
+- Nothing but the seed and the actions is stored. Every device runs the same engine: it deals from
+  the seed (`rnd`, a seeded generator online; never use `Math.random` for anything that changes the
+  game) and applies the actions in order (`perform`). `me` is this device's index in `players`
+  (0 in a local game); never assume the person is player 0.
+- An action is written with a transaction on its number, so two devices can never both write
+  action n. `netPump` applies the next action when the engine is waiting (`ready`).
+- Reload or rejoin: the room code is kept in `localStorage` `fapfap-room`; `netStart` replays the
+  whole log with no movement (`instant`), then goes on live.
+- A player who left, or has been offline 15 seconds, is played by the host's device with the computer
+  player (`netSub`). The host leaving closes the room for everyone. Rematch: the host starts the next
+  game with whoever has not left.
+- No Firebase rules change was needed: rooms not starting with `ludo-` are open to any signed-in
+  player (as for Draughts). The hands can be worked out from the seed by someone who reads the
+  database: fine between friends, not for strangers. Tightening this means new rules in
+  `Ludo/database.rules.json`, published with Robert's yes.
+- Counters: the host counts `start_online` and `end_online`.
+- Tested 2026-12-28 with three headless browsers against the real database (create, join by link,
+  reload and rejoin, a player leaving, a player offline, rematch, host closing). Not yet played by
+  people on phones. No chat.
+- Online nobody presses Next round: every device moves on by itself 4.6 seconds after a round ends.
+- The computer player's own randomness must stay `Math.random` (`shuffle(x, Math.random)` in
+  `dealUnseen`), so it never disturbs the seeded deal.
+
+## Next
+
 - Sound was offered and not yet asked for.
