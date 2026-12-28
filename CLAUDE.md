@@ -67,3 +67,12 @@ sign-in; the Firebase scripts are loaded only when the player opens that screen.
 ## Next
 
 - Sound was offered and not yet asked for.
+
+## Turn order (2026-12-29)
+
+Robert: "we need to know somehow who plays after who. there needs to be some sort of visual to show that."
+Play goes clockwise on screen (you, left, top, right). `drawOrder(order,cur,next)`, called at the end of the render
+function, draws thin arrows in `#order` (an SVG under the seats) from each player to the one who plays after; the arrow
+leaving the current player is lit and moving, the next player carries a "Next" tag (`.nxt`), and `#meTag` at the
+bottom of the table stands for you ("You are next" when it is). Nothing is drawn with two players.
+`next` is -1 on the last card of a hand: the winner leads the next one, so nobody is next yet.

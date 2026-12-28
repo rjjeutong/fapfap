@@ -59,6 +59,16 @@ header h1{
 .sc .pips i.on{background:var(--ochre)}
 /* table */
 #table{flex:1;position:relative;min-height:0}
+/* turn order: thin arrows from each player to the one who plays after */
+#order{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#order path{fill:none;stroke:rgba(255,255,255,.3);stroke-width:2;stroke-linecap:round}
+#order path.lit{stroke:var(--ochre);stroke-width:3;stroke-dasharray:7 7;animation:march .7s linear infinite}
+#order polygon{fill:rgba(255,255,255,.42)} #order polygon.lit{fill:var(--ochre)}
+@keyframes march{to{stroke-dashoffset:-14}}
+#meTag{position:absolute;left:50%;bottom:38px;transform:translateX(-50%);display:none;font-size:11px;font-weight:800;letter-spacing:.04em;white-space:nowrap;padding:2px 10px;border-radius:99px;
+  background:rgba(0,0,0,.45);color:var(--muted);border:1.5px solid rgba(255,255,255,.25)}
+#meTag.show{display:block} #meTag.lit{border-color:var(--ochre);color:var(--ochre)} #meTag.now{background:var(--ochre);border-color:var(--ochre);color:#1a1408}
+.seat .nxt{font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--ochre);border:1.5px solid var(--ochre);border-radius:99px;padding:0 7px;line-height:1.5}
 .seat{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--muted)}
 .seat .backs{display:flex}
 .seat .backs b{
@@ -164,7 +174,9 @@ header h1{
   </header>
   <div id="scores"></div>
   <div id="table">
+    <svg id="order" aria-hidden="true"></svg>
     <div id="seats"></div>
+    <div id="meTag"></div>
     <div id="trick"></div>
     <div id="handNo"></div>
   </div>
@@ -239,7 +251,7 @@ const $=id=>document.getElementById(id);
 
 /* ── Text ── */
 const STR={
- en:{settings:'Settings',language:'Language',opponents:'Computer players',oppNote:'Changing this starts a new match.',newMatch:'New match',done:'Done',
+ en:{youTag:'You',nextTag:'Next',nextYou:'You are next',settings:'Settings',language:'Language',opponents:'Computer players',oppNote:'Changing this starts a new match.',newMatch:'New match',done:'Done',
   howTitle:'How to play',gotIt:'Got it',you:'You',
   yourLead:'Your turn: lead any card',yourFollow:s=>'Your turn: follow '+s,yourAny:'Your turn: no card of that suit, play any card',
   plays:n=>n+' is playing\u2026',takes:n=>n+' takes the hand',youTake:'You take the hand',
@@ -267,7 +279,7 @@ const STR={
    '<p><b>Lucky deals.</b> Five cards adding up to 21 or less, or three 7s, win the round at once.</p>',
    '<p><b>The match.</b> First to 5 points wins.</p>',
    '<p><b>With friends.</b> Tap the two-people button, create a game and send the code. 2 to 4 players.</p>']},
- fr:{settings:'R\u00e9glages',language:'Langue',opponents:'Joueurs ordinateur',oppNote:'Ce changement lance un nouveau match.',newMatch:'Nouveau match',done:'Termin\u00e9',
+ fr:{youTag:'Vous',nextTag:'Suivant',nextYou:'Vous \u00eates le suivant',settings:'R\u00e9glages',language:'Langue',opponents:'Joueurs ordinateur',oppNote:'Ce changement lance un nouveau match.',newMatch:'Nouveau match',done:'Termin\u00e9',
   howTitle:'Comment jouer',gotIt:'Compris',you:'Vous',
   yourLead:"\u00c0 vous : jouez la carte de votre choix",yourFollow:s=>'\u00c0 vous : fournissez du '+s,yourAny:"\u00c0 vous : pas de carte de cette couleur, jouez ce que vous voulez",
   plays:n=>n+' joue\u2026',takes:n=>n+' prend le pli',youTake:'Vous prenez le pli',
@@ -505,6 +517,32 @@ function seatPos(p){
   if(n===3) return k===1?'left':'right';
   return ['','left','top','right'][k];
 }
+/* Turn order (Robert, 2026-12-29: "we need to know who plays after who"). Play always goes clockwise on screen:
+   you, left, top, right. drawOrder draws a thin arrow from each player to the next one round the table; the arrow
+   leaving the player whose turn it is is lit and moving, the player it points at carries a "Next" tag, and the tag at
+   the bottom stands for you. order = the players still playing, in playing order; next = -1 when nobody is known yet. */
+function drawOrder(order,cur,next){
+  const sv=$('order'), tag=$('meTag'), R=$('table').getBoundingClientRect(), n=order.length;
+  document.querySelectorAll('.seat .nxt').forEach(e=>e.remove());
+  if(n<3||!R.width){ sv.innerHTML=''; tag.className=''; return; }
+  const inMe=order.includes(me);
+  tag.className=inMe?'show'+(cur===me?' now':next===me?' lit':''):'';
+  tag.textContent=next===me&&cur!==me?L().nextYou:L().youTag;
+  if(next>=0&&next!==me){ const e=document.querySelector('.seat.'+seatPos(next)); if(e){ const t=document.createElement('span'); t.className='nxt'; t.textContent=L().nextTag; e.appendChild(t); } }
+  const box=p=>{ const e=p===me?tag:document.querySelector('.seat.'+seatPos(p)); if(!e) return null; const r=e.getBoundingClientRect(); return {x:r.left-R.left+r.width/2,y:r.top-R.top+r.height/2,w:r.width/2+7,h:r.height/2+7}; };
+  const cx=R.width/2, cy=R.height/2; let h='';
+  for(let i=0;i<n;i++){
+    const a=box(order[i]), b=box(order[(i+1)%n]); if(!a||!b) continue;
+    const dx=b.x-a.x, dy=b.y-a.y, len=Math.hypot(dx,dy)||1, ux=dx/len, uy=dy/len;
+    const ta=Math.min(a.w/Math.abs(ux||1e-6),a.h/Math.abs(uy||1e-6)), tb=Math.min(b.w/Math.abs(ux||1e-6),b.h/Math.abs(uy||1e-6));   // start and stop at the edge of each box
+    if(ta+tb>len-14) continue;
+    const x1=a.x+ux*ta, y1=a.y+uy*ta, x2=b.x-ux*tb, y2=b.y-uy*tb, mx=(x1+x2)/2, my=(y1+y2)/2, side=((mx-cx)*-uy+(my-cy)*ux)<0?-1:1, bow=len*.2*side, qx=mx-uy*bow, qy=my+ux*bow;   // bowed away from the middle of the table
+    const ang=Math.atan2(y2-qy,x2-qx), lit=order[i]===cur&&next>=0?' class="lit"':'', f=v=>v.toFixed(1);
+    const bx=x2-Math.cos(ang)*9, by=y2-Math.sin(ang)*9, px=Math.sin(ang)*5, py=-Math.cos(ang)*5;
+    h+='<path'+lit+' d="M'+f(x1)+' '+f(y1)+'Q'+f(qx)+' '+f(qy)+' '+f(bx)+' '+f(by)+'"/><polygon'+lit+' points="'+f(x2)+','+f(y2)+' '+f(bx+px)+','+f(by+py)+' '+f(bx-px)+','+f(by-py)+'"/>';
+  }
+  sv.setAttribute('viewBox','0 0 '+R.width+' '+R.height); sv.innerHTML=h;
+}
 function renderAll(){
   if(instant||!players.length) return;
   // scores
@@ -556,6 +594,7 @@ function renderAll(){
     hd.appendChild(el);
   });
   dealAnim=false;
+  drawOrder(players.map((x,k)=>(me+k)%players.length),roundOver?-1:turn,roundOver||trick.length>=players.length-1?-1:(turn+1)%players.length);   // after the last card of a hand the winner leads, so nobody is "next" yet
   const st=$('status'), offl=net.on&&net.off;
   st.textContent=offl?L().offline:(statusFn?statusFn():''); st.classList.toggle('you',statusYou&&!offl);
 }
